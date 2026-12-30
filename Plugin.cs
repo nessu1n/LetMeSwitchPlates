@@ -1,21 +1,21 @@
-﻿using BepInEx;
+using BepInEx;
 using BepInEx.Logging;
-using LMSP.Patches;
+using BepInEx.Unity.IL2CPP;
+using HarmonyLib;
 
 namespace LMSP
 {
-
-    [BepInPlugin("nessu1n.LMSP", "LMSP", "1.0.1")]
-    public class Plugin : BaseUnityPlugin
+    [BepInPlugin("nessu1n.LMSP", "LMSP", "2.0.0")]
+    public class Plugin : BasePlugin
     {
         public static ManualLogSource LogSource;
 
-        private void Awake()
+        public override void Load()
         {
-            LogSource = Logger;
+            LogSource = Log;
             LogSource.LogInfo("LMSP loaded!");
 
-            new PlateSlotPatch().Enable();
+            Harmony.CreateAndPatchAll(typeof(Plugin).Assembly, "nessu1n.LMSP");
         }
     }
 }
