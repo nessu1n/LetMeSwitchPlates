@@ -1,26 +1,24 @@
-using EFT;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
-using System.Linq;
-using System.Reflection;
 
 namespace LMSP.Patches
 {
-    internal class PlateSlotPatch : ModulePatch
+    [HarmonyPatch(typeof(InventoryExtension), nameof(InventoryExtension.IsItemEquipped))]
+    internal static class PlateSlotPatch
     {
-        protected override MethodBase GetTargetMethod()
+        [HarmonyPrefix]
+        private static bool Prefix(Item item, ref bool __result)
         {
-            return AccessTools.Method(typeof(InventoryExtension), nameof(InventoryExtension.IsItemEquipped));
-        }
-
-        [PatchPrefix]
-        static bool Prefix(InventoryController inventoryController, Item item, ref bool __result)
-        {
-            if (item is CompoundItem compoundItem && compoundItem.AllSlots.Any(s => s is ArmorSlot))
+            if (item is CompoundItem compoundItem)
             {
-                __result = false; // return false so that the armor slot acts as if its unequipped (like in stash)
-                return false;
+                foreach (var slot in compoundItem.AllSlots)
+                {
+                    if (slot is ArmorSlot)
+                    {
+                        __result = false; // return false so that the armor slot acts as if its unequipped (like in stash)
+                        return false;
+                    }
+                }
             }
             return true; // continue original logic for anything that is not an armor slot
         }
